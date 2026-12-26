@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from app.database import engine
 from app.auth.routes import router as auth_router
+from app.dashboard.routes import router as dashboard_router
 
 app = FastAPI(
     title="MeeraAI CRM API",
@@ -20,7 +21,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
-
+app.include_router(dashboard_router)
 
 @app.get("/")
 def home():

@@ -1,37 +1,42 @@
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import EmployeeDashboard from "./pages/EmployeeDashboard";
-import ProtectedRoute from "./components/ProtectedRoute";
 import CreateEmployee from "./pages/CreateEmployee";
+
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public route */}
+
+        {/* Login */}
         <Route path="/" element={<Login />} />
 
-        {/* Admin routes */}
+        {/* Admin Routes */}
         <Route element={<ProtectedRoute allowedRole="admin" />}>
           <Route
             path="/admin/dashboard"
             element={<AdminDashboard />}
           />
+
           <Route
-         path="/admin/create-employee"
-           element={<CreateEmployee />}
+            path="/admin/create-employee"
+            element={<CreateEmployee />}
           />
         </Route>
 
-        {/* Employee routes */}
+        {/* Employee Routes */}
         <Route element={<ProtectedRoute allowedRole="employee" />}>
           <Route
             path="/employee/dashboard"
             element={<EmployeeDashboard />}
           />
         </Route>
+
       </Routes>
     </BrowserRouter>
   );
