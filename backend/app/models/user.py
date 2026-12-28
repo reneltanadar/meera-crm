@@ -1,3 +1,4 @@
+
 from sqlalchemy import String, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,3 +16,25 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    # Client permissions
+    can_create_clients: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False
+    )
+    can_edit_clients: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False
+    )
+    can_delete_clients: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False
+    )
+
+    # Lead permissions
+    can_create_leads: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False
+    )
+    can_edit_leads: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False
+    )
+    can_delete_leads: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False
+    )

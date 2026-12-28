@@ -19,6 +19,8 @@ from app.schemas.auth import (
     EmployeeCreate,
     UserResponse
 )
+from app.schemas.auth import EmployeePermissionsUpdate
+
 
 router = APIRouter(prefix="/api", tags=["Authentication"])
 
@@ -123,15 +125,12 @@ def get_me(
 
 
 # Admin creates Employee account
-@router.post(
-    "/users",
-    response_model=UserResponse,
-    status_code=status.HTTP_201_CREATED
-)
+
+@router.post("/users", response_model=UserResponse)
 def create_employee(
     employee_data: EmployeeCreate,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    current_admin=Depends(get_current_admin)
 ):
     existing_user = db.query(User).filter(
         User.email == employee_data.email
@@ -139,7 +138,7 @@ def create_employee(
 
     if existing_user:
         raise HTTPException(
-            status_code=409,
+            status_code=400,
             detail="Email already registered"
         )
 
@@ -148,7 +147,14 @@ def create_employee(
         email=employee_data.email,
         password_hash=hash_password(employee_data.password),
         role="employee",
-        is_active=True
+
+        can_create_clients=employee_data.can_create_clients,
+        can_edit_clients=employee_data.can_edit_clients,
+        can_delete_clients=employee_data.can_delete_clients,
+
+        can_create_leads=employee_data.can_create_leads,
+        can_edit_leads=employee_data.can_edit_leads,
+        can_delete_leads=employee_data.can_delete_leads
     )
 
     db.add(new_employee)
@@ -156,3 +162,58 @@ def create_employee(
     db.refresh(new_employee)
 
     return new_employee
+
+
+
+# VIEW ALL EMPLOYEES
+@router.get("/users", response_model=list[UserResponse])
+def get_employees(
+    db: Session = Depends(get_db),
+    current_admin=Depends(get_current_admin)
+):
+    employees = (
+        db.query(User)
+        .filter(User.role == "employee")
+        .order_by(User.id.desc())
+        .all()
+    )
+
+    return employees
+
+
+# UPDATE EMPLOYEE PERMISSIONS
+@router.patch("/users/{user_id}/permissions", response_model=UserResponse)
+def update_employee_permissions(
+    user_id: int,
+    permissions: EmployeePermissionsUpdate,
+    db: Session = Depends(get_db),
+    current_admin=Depends(get_current_admin)
+):
+    employee = (
+        db.query(User)
+        .filter(User.id == user_id, User.role == "employee")
+        .first()
+    )
+
+    if not employee:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    permission_data = permissions.model_dump(exclude_unset=True)
+
+    if not permission_data:
+        raise HTTPException(
+            status_code=400,
+            detail="No permissions were provided"
+        )
+
+    for key, value in permission_data.items():
+        if value is not None:
+            setattr(employee, key, value)
+
+    db.commit()
+    db.refresh(employee)
+
+    return employee

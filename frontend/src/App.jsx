@@ -5,6 +5,8 @@ import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import EmployeeDashboard from "./pages/EmployeeDashboard";
 import CreateEmployee from "./pages/CreateEmployee";
+import ManageEmployees from "./pages/ManageEmployees";
+import Clients from "./pages/Clients";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -12,7 +14,6 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-
         {/* Login */}
         <Route path="/" element={<Login />} />
 
@@ -27,6 +28,11 @@ function App() {
             path="/admin/create-employee"
             element={<CreateEmployee />}
           />
+
+          <Route
+            path="/admin/manage-employees"
+            element={<ManageEmployees />}
+          />
         </Route>
 
         {/* Employee Routes */}
@@ -37,6 +43,11 @@ function App() {
           />
         </Route>
 
+        {/* Shared Routes - Admin and Employee */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/clients" element={<Clients />} />
+          <Route path="/leads" element={<Clients />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );
