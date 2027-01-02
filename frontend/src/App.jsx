@@ -7,7 +7,7 @@ import EmployeeDashboard from "./pages/EmployeeDashboard";
 import CreateEmployee from "./pages/CreateEmployee";
 import ManageEmployees from "./pages/ManageEmployees";
 import Clients from "./pages/Clients";
-
+import Projects from "./pages/Projects";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -47,6 +47,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/clients" element={<Clients />} />
           <Route path="/leads" element={<Clients />} />
+          <Route path="/projects" element={<Projects />} />
         </Route>
       </Routes>
     </BrowserRouter>

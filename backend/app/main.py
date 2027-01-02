@@ -5,6 +5,7 @@ from app.database import engine
 from app.auth.routes import router as auth_router
 from app.dashboard.routes import router as dashboard_router
 from app.clients.routes import router as clients_router
+from app.projects.routes import router as projects_router
 
 app = FastAPI(
     title="MeeraAI CRM API",
@@ -24,6 +25,8 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(dashboard_router)
 app.include_router(clients_router)
+app.include_router(projects_router)
+
 
 @app.get("/")
 def home():
